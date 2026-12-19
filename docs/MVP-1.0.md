@@ -28,4 +28,15 @@ T7 pair (id/flip); T8 grouped-not-S; T9 verify; T10 wrong-seed; T11 transfer;
 T12 determinism (identical memory on two instances); T13 atomicity (failure leaves memory byte-identical).
 
 ## Milestones
-M0 consolidated compiling uos.wat | M1 T1-T6,T8 | M2 T7,T9,T10 | M3 T11-T13 | M4 docs, tag 1.0.
+M0 DONE: consolidated uos.wat compiles, tests/run.mjs passes (29 checks) | M1 T1-T6,T8 | M2 T7,T9,T10 | M3 T11-T13 | M4 docs, tag 1.0.
+
+## Notes on T13 (refined)
+A failed call leaves nodes, states, groups and results unchanged. Two append-only effects are permitted:
+interned atoms in the Atom Store, and draw records (first draw is final by design).
+`tests/run.mjs` checks byte-identical memory for failures that occur before any such effect.
+
+## Known limits (M0)
+- Tests are smoke tests written by the author of the code; not independent review.
+- `$splitmix` is not cryptographic; `H(epoch, seed)` binds but does not hide.
+- Only unary primitives (neg, id, flip, load). No binary ops; Turing completeness unproven.
+- Replay verification can intern atoms; verification returns -1 if the Atom Store is full.

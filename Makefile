@@ -4,3 +4,5 @@ build/uos.wasm: src/uos.wat
 	$(WAT2WASM) src/uos.wat -o build/uos.wasm
 clean:
 	rm -rf build
+test: build/uos.wasm
+	node tests/run.mjs

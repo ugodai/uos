@@ -3,7 +3,7 @@
 Part of the UGODAI Network. UOS is the operating system for the U-Machine;
 it is distinct from the fundamental operation `U` and from the U-Machine itself.
 
-**Status:** pre-M0. Exploratory. Not for consensus use (non-cryptographic mixer, untested code).
+**Status:** M0 done (consolidated `src/uos.wat` compiles; `make test` runs T1–T13 smoke tests). Not for consensus use (non-cryptographic mixer).
 
 ## Notation (accepted)
 
@@ -24,7 +24,7 @@ it is distinct from the fundamental operation `U` and from the U-Machine itself.
 ## Build
 
     npm install wabt   # or use wabt's wat2wasm
-    make
+    make     make    make make test   # Node >= 18
 
 ## Rules for contributors
 
