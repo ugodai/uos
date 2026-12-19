@@ -28,7 +28,7 @@ T7 pair (id/flip); T8 grouped-not-S; T9 verify; T10 wrong-seed; T11 transfer;
 T12 determinism (identical memory on two instances); T13 atomicity (failure leaves memory byte-identical).
 
 ## Milestones
-M0 DONE: consolidated uos.wat compiles, tests/run.mjs passes (29 checks) | M1 T1-T6,T8 | M2 T7,T9,T10 | M3 T11-T13 | M4 docs, tag 1.0.
+M0-M4 DONE (v1.0.0). Next: 1.1 (real hash, fuzz tests, binary ops research).
 
 ## Notes on T13 (refined)
 A failed call leaves nodes, states, groups and results unchanged. Two append-only effects are permitted:
