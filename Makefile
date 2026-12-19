@@ -1,9 +1,17 @@
+# The module is assembled from src/*.wat (sorted by name) between '(module' and ')'.
+# WAT has no include mechanism, so function ORDER is the file order (it fixes function indices).
 WAT2WASM ?= npx wat2wasm
-build/uos.wasm: src/uos.wat
+SRC := $(sort $(wildcard src/*.wat))
+
+all: build/uos.wasm
+
+build/uos.wat: $(SRC)
 	mkdir -p build
-	$(WAT2WASM) src/uos.wat -o build/uos.wasm
-clean:
-	rm -rf build
+	{ echo '(module'; cat $(SRC); echo ')'; } > $@
+
+build/uos.wasm: build/uos.wat
+	$(WAT2WASM) build/uos.wat -o build/uos.wasm
+
 test: build/uos.wasm
 	node tests/run.mjs
 fuzz: build/uos.wasm
@@ -11,3 +19,6 @@ fuzz: build/uos.wasm
 capacity: build/uos.wasm
 	node tests/capacity.mjs
 check: test capacity fuzz
+.PHONY: all test fuzz capacity check clean
+clean:
+	rm -rf build
