@@ -18,20 +18,17 @@
             (local.set $c (i64.load (global.get $HDR_NONCE)))
             (i64.store (global.get $HDR_NONCE) (i64.add (local.get $c) (i64.const 1)))
             (local.set $base
-              (call $splitmix
-                (i64.xor
-                  (call $splitmix
-                    (i64.xor (i64.shl (i64.extend_i32_u (call $atom_type (local.get $s))) (i64.const 32))
-                             (call $atom_dat (local.get $s))))
-                  (i64.xor (i64.shl (i64.load (global.get $HDR_QED)) (i64.const 32))
-                           (local.get $c))))))
+              (call $h64 (i32.const 2)
+                (i64.extend_i32_u (call $atom_type (local.get $s)))
+                (call $atom_dat (local.get $s))
+                (i64.load (global.get $HDR_QED))
+                (local.get $c))))
           (else (local.set $base (call $salt_get (local.get $s)))))
         (local.set $salt
-          (call $splitmix
-            (i64.xor (local.get $base)
-              (call $splitmix
-                (i64.xor (call $atom_dat (local.get $o))
-                         (i64.shl (i64.extend_i32_u (local.get $kind)) (i64.const 56)))))))))
+          (call $h64 (i32.const 3) (local.get $base)
+            (call $atom_dat (local.get $o))
+            (i64.extend_i32_u (local.get $kind))
+            (i64.extend_i32_u (call $atom_type (local.get $o)))))))
     (i64.store (call $salt_slot (i32.add (local.get $n) (i32.const 1))) (local.get $salt))
     (i32.store (i32.add (global.get $CREATED_BASE) (i32.mul (local.get $n) (i32.const 4)))
                (i32.load (global.get $HDR_EPOCH)))

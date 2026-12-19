@@ -148,6 +148,7 @@
 
   ;; pure: the only place where an outcome is computed
   (func $draw_bit (param $p1 i64) (param $salt i64) (param $seed i64) (result i32)
-    (i64.lt_u (i64.shr_u (call $splitmix (i64.xor (local.get $seed) (local.get $salt)))
+    (i64.lt_u (i64.shr_u (call $h64 (i32.const 1) (local.get $seed) (local.get $salt)
+                                    (i64.const 0) (i64.const 0))
                          (i64.const 34))
               (local.get $p1)))

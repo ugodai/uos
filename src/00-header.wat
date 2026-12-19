@@ -1,6 +1,6 @@
 ;; UOS 1.0 (M0) -- consolidated. Memory map: docs/MVP-1.0.md
 ;; R = U(O,S): O = Atom (operation), S = Quantum | Atom (data). U -> Quantum, I -> Atom.
-;; NOT for consensus: $splitmix is a non-cryptographic mixer.
+;; Hashing: SHA-256 (single block). Salts are truncated to 64 bits; commitments are 256 bits.
   (memory (export "memory") 1)
 
   ;; ---- header ----
@@ -24,8 +24,11 @@
   (global $GROUPS_BASE  i32 (i32.const 20480))
   (global $RECORDS_BASE i32 (i32.const 22528))
   (global $EPOCHS_BASE  i32 (i32.const 30720))
-  (global $ECOMMIT_BASE i32 (i32.const 31744))
-  (global $GCOMMIT_BASE i32 (i32.const 32768))
+  (global $KTAB         i32 (i32.const 32768))   ;; SHA-256 round constants (256 B, data segment)
+  (global $SCRATCH      i32 (i32.const 33280))   ;; hash scratch (352 B), zeroed after every use
+  (global $ECOMMIT_BASE i32 (i32.const 33792))   ;; 64 x 32 B  H(epoch, seed)
+  (global $GCOMMIT_BASE i32 (i32.const 35840))   ;; 64 x 32 B
+  (global $RCOMMIT_BASE i32 (i32.const 37888))   ;; 256 x 32 B, indexed by cell id
   (global $MAX_NODES  i32 (i32.const 256))
   (global $MAX_ATOMS  i32 (i32.const 256))
   (global $MAX_VECS   i32 (i32.const 256))

@@ -62,11 +62,11 @@ async function session() {
   dv.setInt32(slot, other, true);
   t('T9 tampered result -> 0', x.qm_verify_result(c) === 0);
   dv.setInt32(slot, orig, true);
-  // tamper record commit (+24)
-  const rec = 22528 + (c - 1) * 32; const oc = dv.getBigUint64(rec + 24, true);
-  dv.setBigUint64(rec + 24, oc ^ 1n, true);
+  // tamper record commitment (RCOMMIT table)
+  const rc = 37888 + (c - 1) * 32; const oc = dv.getUint8(rc);   // 256-bit commitment table
+  dv.setUint8(rc, oc ^ 1);
   t('T9 tampered commit -> 0', x.qm_verify_result(c) === 0 && x.qm_verify_seed ? x.qm_verify_seed(c, 222n) === 0 : true);
-  dv.setBigUint64(rec + 24, oc, true);
+  dv.setUint8(rc, oc);
   t('T9 restored -> 1', x.qm_verify_result(c) === 1);
 }
 // T7 pair, T8 grouped-not-S, T9 group verify
@@ -92,7 +92,7 @@ async function session() {
   const A = await session(), B = await session();
   const x = A.x, y = B.x;
   const q1 = x.u_node_new(A.neg, A.a3), q2 = x.u_node_new_c(A.neg, q1);
-  const buf = 40000, cap = 1024;
+  const buf = 50000, cap = 1024;
   const n = x.qed_export(q2, buf, cap);
   t('T11 export consumes head', n === 2 && x.u_state(q2) === 1 && x.qed_export(q2, buf, cap) === 0);
   new Uint8Array(y.memory.buffer).set(new Uint8Array(x.memory.buffer, buf, 32 + 24 * n), buf);
@@ -136,7 +136,7 @@ async function session() {
   t('T12 determinism (identical memory)', (await run()) === (await run()));
   const { x, neg, a3 } = await session();
   const before = mem(x);
-  x.u_node_new(neg, 5); x.u_node_new(0, a3); x.i_measure(77); x.qm_entangle(1, 2, 1); x.qed_export(3, 40000, 8);
+  x.u_node_new(neg, 5); x.u_node_new(0, a3); x.i_measure(77); x.qm_entangle(1, 2, 1); x.qed_export(3, 50000, 8);
   t('T13 atomicity: failed calls leave memory identical', mem(x) === before);
 }
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -2,11 +2,11 @@
 import { readFileSync } from 'node:fs';
 const mod = await WebAssembly.compile(readFileSync(process.env.WASM || new URL('../build/uos.wasm', import.meta.url)));
 const SEEDS = +(process.env.SEEDS || 300), STEPS = +(process.env.STEPS || 150);
-const BUF = 40000;
+const BUF = 50000;
 const rngOf = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const Z = { nodes: 4096, results: 8192, created: 9216, salts: 10240, groups: 20480, gcommit: 32768 };
-const GAPS = [[56, 4096], [31232, 31744], [32256, 32768], [33280, 40000]];
+const GAPS = [[56, 4096], [31232, 32768], [33024, 33792], [46080, 50000]];
 const ONE = 1073741824, H = 759250125;
 const VECS = [[ONE,0,0,0],[0,0,ONE,0],[H,0,H,0],[H,0,0,H],[ONE>>1,0,Math.round(ONE*0.866),0],[1,2,3,4],[ONE,ONE,0,0]];
 const fails = [];
@@ -83,7 +83,7 @@ function check(x, seed, step, prev) {
       (byGroup.get(g) || byGroup.set(g, []).get(g)).push(st[i]); } }
   for (const [g, ss] of byGroup) if (new Set(ss).size > 1) fail(seed, step, `group ${g} mixed states ${ss}`);
   for (const [lo, hi] of GAPS) { const u = new Uint8Array(x.memory.buffer, lo, hi - lo);
-    if (step >= 0 && lo !== 33280 && u.some(v => v)) { fail(seed, step, `gap ${lo}-${hi} written`); break; } }
+    if (u.some(v => v)) { fail(seed, step, `gap ${lo}-${hi} written`); break; } }
   prev.cnt = cnt; prev.st = st;
 }
 

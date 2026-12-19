@@ -1,5 +1,5 @@
   ;; ================= draws =================
-  ;; record (32 B): +0 epoch +4 vec +8 salt i64 +16 bit +24 commit i64
+  ;; record (32 B): +0 epoch +4 vec +8 salt i64 +16 bit; commitment in RCOMMIT table (32 B per cell)
   ;; bit for cell $z, cached after the first draw; -1 if refused
   (func $cell_draw (param $z i32) (param $vid i32) (result i32)
     (local $rec i32) (local $e i32) (local $bit i32) (local $salt i64)
@@ -16,7 +16,7 @@
     (i32.store offset=4 (local.get $rec) (local.get $vid))
     (i64.store offset=8 (local.get $rec) (local.get $salt))
     (i32.store offset=16 (local.get $rec) (local.get $bit))
-    (i64.store offset=24 (local.get $rec) (call $commit (local.get $e) (i64.load (global.get $HDR_SEED))))
+    (call $commit_store (local.get $e) (i64.load (global.get $HDR_SEED)) (call $rcommit_slot (local.get $z)))
     (local.get $bit))
 
   (func $measure_vec (param $z i32) (param $va i32) (result i32)
@@ -42,6 +42,6 @@
                                         (i64.load (global.get $HDR_SEED))))
         (i32.store offset=20 (local.get $ga) (local.get $e))
         (i32.store offset=24 (local.get $ga) (local.get $bit))
-        (i64.store (call $gcommit_slot (local.get $g))
-                   (call $commit (local.get $e) (i64.load (global.get $HDR_SEED))))))
+        (call $commit_store (local.get $e) (i64.load (global.get $HDR_SEED))
+                            (call $gcommit_slot (local.get $g)))))
     (call $atom_intern (global.get $T_BASIS) (i64.extend_i32_u (i32.load offset=24 (local.get $ga)))))
