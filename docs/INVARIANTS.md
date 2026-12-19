@@ -25,5 +25,6 @@ zone isolation, failure atomicity and replay determinism over random sequences.
 Independent semantic model, draw distribution quality, adversarial hosts, cross-instance verification with different local ids,
 `vs_nearest` tie-breaking, phase canonicalization edge cases.
 
-## Not for consensus
-`$splitmix` is not cryptographic. Replace with SHA-256/BLAKE3 (planned 1.1) before any validator use.
+## Cryptographic status
+Hash: SHA-256, verified against node:crypto (`tests/sha256.mjs`). Salts and the draw input use 64 bits; seeds are 64-bit.
+Not yet addressed: content-addressed AtomID, multi-block hashing, 256-bit seeds, hiding commitments. Do not use for consensus before these are decided.

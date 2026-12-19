@@ -15,9 +15,10 @@
 - `Q^-1` variant B1: consumes the measured cell, returns a new Quantum with probability p.
 - UDL (pseudo-Lisp syntax, WASM target) is the description language.
 
+- Hash: SHA-256 (single block), domain-separated; commitments 256-bit, salts truncated to 64 bits (1.1).
+
 ## Proposals (not yet accepted)
 - QEM lives inside each QED.
-- Replace `splitmix` with SHA-256/BLAKE3 in 1.1.
 - Group salt = H(sorted member salts).
 
 ## Open

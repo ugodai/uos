@@ -35,14 +35,14 @@ WASM exports of `build/uos.wasm`. All values are `i32` unless noted. Failures re
 | Export | Meaning |
 |---|---|
 | `qm_begin_epoch(seed:i64)` | new epoch (id or 0); seed must come from consensus |
-| `qm_epoch()`, `qm_epoch_commit(e)->i64`, `qm_check_epoch(e,seed)` | epoch number; commitment H(e,seed); 1/0 |
+| `qm_epoch()`, `qm_epoch_commit(e,out)`, `qm_check_epoch(e,seed)` | epoch number; copies the 32-byte commitment SHA-256(5\|e\|seed\|0\|0) to `out` (1/0); 1/0 |
 | `qm_set_qed(id:i64)` | QED identity mixed into salts |
 
 A draw is allowed only in an epoch strictly later than the cell's (group's) creation epoch.
 
 ## Verify (1 ok, 0 mismatch, -1 inconclusive)
 `qm_verify_result(z)` / `qm_verify_result_seed(z,seed)`, `qm_verify_group(g)` / `qm_verify_group_seed(g,seed)`,
-`qm_verify_seed(z,seed)` (single draw record), `qm_record_commit(z)->i64`.
+`qm_verify_seed(z,seed)` (single draw record), `qm_record_commit(z,out)` (copies the cell's 32-byte draw commitment; 0 if no draw yet).
 Variants without `_seed` read seeds from this instance's own table (self-consistency only);
 independent validation must use `_seed` with a seed from consensus.
 
@@ -54,3 +54,17 @@ The host must not keep a copy of the buffer (trust boundary, not enforced by UOS
 ## Introspection
 `u_node_o/s(id)`, `u_node_kind(id)` (-1 invalid), `u_state(id)` (0 live, 1 consumed, 2 measured; -1 invalid),
 `u_count()`, `u_seal()` (blocks all further construction).
+
+## Hashing
+SHA-256, single block (messages up to 55 bytes). All inputs are domain-separated: `SHA-256(dom:1 | a:8 | b:8 | c:8 | d:8)`, fields big-endian.
+
+| dom | Use | Fields (a, b, c, d) | Kept |
+|---|---|---|---|
+| 1 | draw | seed, salt, 0, 0 | top 30 of the first 64 bits |
+| 2 | leaf salt | atom type, atom data, qed id, nonce | first 64 bits |
+| 3 | child salt | parent salt, data of O, kind, type of O | first 64 bits |
+| 4 | group salt | lower member salt, higher member salt, 0, 0 | first 64 bits |
+| 5 | commitment | epoch, seed, 0, 0 | all 256 bits |
+
+Exports for verification: `sha256(ptr,len,out)` (len <= 55; 1 ok, 0 refused) and `qm_hash64(dom,a,b,c,d)`.
+The transfer buffer for `qed_export`/`qed_import` must lie at or above 46080 (outside all zones).

@@ -12,10 +12,14 @@ Single-instance, deterministic, verifiable emulation. Not networked, not for con
 | Atom Store (16 x 256) | 12288 | 4096 |
 | Vector Store (16 x 256) | 16384 | 4096 |
 | Groups (32 x 64) | 20480 | 2048 |
-| Draw records (32 x 256) | 22528 | 8192 |
+| Draw records (32 x 256; commitments are stored separately) | 22528 | 8192 |
 | Epoch seeds (8 x 64) | 30720 | 512 |
-| Epoch commits (8 x 64) | 31744 | 512 |
-| Group commits (8 x 64) | 32768 | 512 |
+| (unused, was 8-byte epoch commits) | 31744 | 1024 |
+| SHA-256 round constants (data segment) | 32768 | 256 |
+| Hash scratch (zero between calls) | 33280 | 352 |
+| Epoch commitments (32 B x 64) | 33792 | 2048 |
+| Group commitments (32 B x 64) | 35840 | 2048 |
+| Draw commitments (32 B x 256, by cell id) | 37888 | 8192 |
 
 ## System API
 atom-intern, vs-put, u, u-c, load, entangle, begin-epoch, i,
@@ -37,6 +41,6 @@ interned atoms in the Atom Store, and draw records (first draw is final by desig
 
 ## Known limits (M0)
 - Tests are smoke tests written by the author of the code; not independent review.
-- `$splitmix` is not cryptographic; `H(epoch, seed)` binds but does not hide.
+- Hash is SHA-256, but salts are truncated to 64 bits and seeds are 64-bit; `H(epoch, seed)` binds but does not hide a 64-bit seed. AtomID is still not content-addressed (linear scan).
 - Only unary primitives (neg, id, flip, load). No binary ops; Turing completeness unproven.
 - Replay verification can intern atoms; verification returns -1 if the Atom Store is full.
