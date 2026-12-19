@@ -16,9 +16,14 @@
 | Failed calls do not alter cell/graph state | T13 | see T13 note |
 | Identity independent of physical address | (none) | salts/hashes use logical data; not tested |
 
-## Not covered by any test
-Randomized/fuzz sequences, capacity-limit behaviour, vs_nearest tie-breaking, phase canonicalization edge cases,
-cross-instance verification with different local ids.
+## Additional coverage (`make check`)
+`tests/fuzz.mjs` checks use-once, acyclicity, monotonic states, result/state consistency, group coherence,
+zone isolation, failure atomicity and replay determinism over random sequences.
+`tests/capacity.mjs` checks all table limits. See docs/READINESS.md.
+
+## Not covered
+Independent semantic model, draw distribution quality, adversarial hosts, cross-instance verification with different local ids,
+`vs_nearest` tie-breaking, phase canonicalization edge cases.
 
 ## Not for consensus
 `$splitmix` is not cryptographic. Replace with SHA-256/BLAKE3 (planned 1.1) before any validator use.

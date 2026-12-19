@@ -6,3 +6,8 @@ clean:
 	rm -rf build
 test: build/uos.wasm
 	node tests/run.mjs
+fuzz: build/uos.wasm
+	node tests/fuzz.mjs
+capacity: build/uos.wasm
+	node tests/capacity.mjs
+check: test capacity fuzz

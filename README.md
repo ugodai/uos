@@ -3,7 +3,7 @@
 Part of the UGODAI Network. UOS is the operating system for the U-Machine;
 it is distinct from the fundamental operation `U` and from the U-Machine itself.
 
-**Status:** v1.0.0 (MVP): single-instance, deterministic emulation; `make test` passes. **Not for consensus use** (non-cryptographic mixer).
+**Status:** v1.0.0 (MVP): single-instance, deterministic emulation; `make check` passes. **Not for consensus use** (non-cryptographic mixer).
 
 ## Notation (accepted)
 
@@ -18,6 +18,7 @@ it is distinct from the fundamental operation `U` and from the U-Machine itself.
 - `docs/ARCHITECTURE.md` — layers and components
 - `docs/API.md` — System API 1.0
 - `docs/INVARIANTS.md` — invariants and covering tests
+- `docs/READINESS.md` — path to usable (1.1 plan, current status)
 - `docs/DECISIONS.md` — accepted decisions vs. proposals vs. open questions
 - `docs/MVP-1.0.md` — scope, memory map, System API, acceptance tests T1–T13
 - `src/uos.wat` — WebAssembly Text implementation (WAT is the only implementation language)
