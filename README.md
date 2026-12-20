@@ -1,4 +1,4 @@
-# UOS — U-Machine Operating System
+# UOS — U-machine Operating System
 
 Part of the UGODAI Network.
 
