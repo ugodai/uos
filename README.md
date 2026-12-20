@@ -15,9 +15,9 @@ R = U(O, S)
 ```
 
 - `O` — Atom (Symbol Object): the Operation.
-- `S` — (Superposition) of         
-         Quantum: Subject cell reference       
-         and Atom: the collapsed quantum data.     
+- `S` — (Subject Superposition) of         
+         Quantum:  cell reference       
+         and Atom: the (collapsed quantum) data.     
 - `U` always yields a Quantum (cell).
 
 ## Architecture
