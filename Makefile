@@ -25,3 +25,9 @@ check: test capacity sha256 fuzz
 .PHONY: all test fuzz capacity sha256 check clean
 clean:
 	rm -rf build
+
+# Cross-runtime check (optional, needs `pip install wasmtime`): V8 trace replayed on Wasmtime.
+crossruntime: build/uos.wasm
+	node tests/crossruntime/gen_trace.mjs
+	python3 tests/crossruntime/replay_wasmtime.py build/trace.json build/uos.wasm
+.PHONY: crossruntime
