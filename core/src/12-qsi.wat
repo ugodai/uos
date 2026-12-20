@@ -67,13 +67,16 @@
         (if (i32.load (call $rec_addr (local.get $cur))) (then (return (i32.const 0))))
         (local.set $o (i32.load (local.get $a)))
         (if (i32.eqz (call $atom_ok (local.get $o))) (then (return (i32.const 0))))
-        (if (i32.eq (call $atom_type (local.get $o)) (global.get $T_VECTOR)) (then (return (i32.const 0))))
+        ;; import accepts only Symbol operations; refuse here, before anything is consumed
+        (if (i32.ne (call $atom_type (local.get $o)) (global.get $T_SYMBOL)) (then (return (i32.const 0))))
         (local.set $len (i32.add (local.get $len) (i32.const 1)))
         (if (i32.gt_u (local.get $len) (global.get $MAX_NODES)) (then (return (i32.const 0))))
         (local.set $s (i32.load offset=4 (local.get $a)))
         (if (call $ref_is_atom (local.get $s))
           (then
             (if (i32.eqz (call $atom_ok (local.get $s))) (then (return (i32.const 0))))
+            ;; import accepts leaf types up to Basis only
+            (if (i32.gt_u (call $atom_type (local.get $s)) (global.get $T_BASIS)) (then (return (i32.const 0))))
             (local.set $leaf (local.get $s))
             (br $done)))
         (if (i32.eqz (call $node_ok (local.get $s))) (then (return (i32.const 0))))

@@ -62,6 +62,13 @@ for (let seed = 1; seed <= SEEDS; seed++) {
     const before = ['u','uc','load','ent','i','exp','imp'].includes(op[0]) ? strictSnap(x) : null;
     let ret;
     try { ret = apply(x, pool, op); } catch (e) { fail(seed, step, `trap in ${op[0]}: ${e.message}`); break; }
+    // no-loss property: a successful export consumes the head, so it must be importable into a fresh instance
+    if (op[0] === 'exp' && ret > 0) {
+      const yy = await instantiate(mod);
+      new Uint8Array(yy.memory.buffer).set(new Uint8Array(x.memory.buffer, BUF, 32 + 24 * ret), BUF);
+      const h = yy.qed_import(BUF);
+      if (!h || yy.u_count() !== ret) fail(seed, step, `export of ${ret} cells (head ${op[1]}) is not importable: import=${h}`);
+    }
     totalOps++; if (ret) okOps++; (tally[op[0]] ||= [0, 0])[ret ? 1 : 0]++;
     log.push(op);
     if (before && ret === 0) {

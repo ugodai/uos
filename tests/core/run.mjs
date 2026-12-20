@@ -136,4 +136,18 @@ async function session() {
   x.u_node_new(neg, 5); x.u_node_new(0, a3); x.i_measure(77); x.qm_entangle(1, 2, 1); x.qed_export(3, BUF, 8);
   t('T13 atomicity: failed calls leave memory identical', mem(x) === before);
 }
+// T14 export never consumes a chain that import would refuse
+{
+  const { x, neg, a3 } = await session();
+  const intAsOp = x.atom_intern(1, 9n);                 // an Integer used as the operation
+  const bad1 = x.u_node_new(intAsOp, a3);
+  t('T14 export refuses a non-Symbol O and leaves the head live', x.qed_export(bad1, BUF, 1024) === 0 && x.u_state(bad1) === 0);
+  const odd = x.atom_intern(4, 5n);                     // atom type above Basis as the leaf
+  const bad2 = x.u_node_new(neg, odd);
+  t('T14 export refuses a leaf type above Basis and leaves the head live', x.qed_export(bad2, BUF, 1024) === 0 && x.u_state(bad2) === 0);
+  const good = x.u_node_new(neg, a3), n = x.qed_export(good, BUF, 1024);
+  const y = await inst();
+  new Uint8Array(y.memory.buffer).set(new Uint8Array(x.memory.buffer, BUF, 32 + 24 * n), BUF);
+  t('T14 a chain that exports can be imported into a fresh instance', n === 1 && y.qed_import(BUF) !== 0 && y.u_count() === 1);
+}
 done();
