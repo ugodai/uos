@@ -18,7 +18,7 @@ R = U(O, S)
 - `S` — (Subject Superposition) of         
          Quantum:  cell reference       
          and Atom: the (collapsed quantum) data.     
-- `U` always yields a Quantum (cell).
+- `U` always yields a Quantum (cell reference).
 
 ## Architecture
 
