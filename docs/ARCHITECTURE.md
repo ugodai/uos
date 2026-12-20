@@ -1,5 +1,8 @@
 # UOS architecture (draft 0.1)
 
+Implementation languages, the host and the consensus boundary are defined in `docs/COMPONENTS.md`.
+This document describes the logical layers; the core in `core/` implements QEM, QM, the stores, QSI and verification.
+
     Applications -> WASM modules -> WASM runtime
       -> UOS: System API | QEM | QSF | QSI | Verification
       -> QM (abstract interface + capabilities)

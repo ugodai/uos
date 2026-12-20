@@ -17,14 +17,14 @@
 | Identity independent of physical address | (none) | salts/hashes use logical data; not tested |
 
 ## Additional coverage (`make check`)
-`tests/fuzz.mjs` checks use-once, acyclicity, monotonic states, result/state consistency, group coherence,
+`tests/core/fuzz.mjs` checks use-once, acyclicity, monotonic states, result/state consistency, group coherence,
 zone isolation, failure atomicity and replay determinism over random sequences.
-`tests/capacity.mjs` checks all table limits. See docs/READINESS.md.
+`tests/core/capacity.mjs` checks all table limits. See docs/READINESS.md.
 
 ## Not covered
 Independent semantic model, draw distribution quality, adversarial hosts, cross-instance verification with different local ids,
 `vs_nearest` tie-breaking, phase canonicalization edge cases.
 
 ## Cryptographic status
-Hash: SHA-256, verified against node:crypto (`tests/sha256.mjs`). Salts and the draw input use 64 bits; seeds are 64-bit.
+Hash: SHA-256, verified against node:crypto (`tests/core/sha256.mjs`). Salts and the draw input use 64 bits; seeds are 64-bit.
 Not yet addressed: content-addressed AtomID, multi-block hashing, 256-bit seeds, hiding commitments. Do not use for consensus before these are decided.
