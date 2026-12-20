@@ -20,7 +20,7 @@ This directory specifies four optional integration boundaries. They extend UOS w
 5. **Fail closed at security boundaries.** Missing, invalid, stale, or unverifiable evidence must not silently grant access.
 6. **Cryptographic claims require implementation and verification.** A planned interface is not a security guarantee.
 7. **Optional means optional.** The existing single-instance UOS MVP must continue to operate without these integrations.
-8. **No consensus claim.** None of these integrations turns the current non-cryptographic mixer into a consensus mechanism.
+8. **No consensus claim.** None of these integrations turns the current MVP (a single-instance emulation) into a consensus mechanism.
 
 ## Dependency direction
 
