@@ -1,12 +1,15 @@
 # Decisions
 
+This log distinguishes accepted architectural decisions from proposals and unresolved implementation questions. Historical decisions are retained where useful; superseded choices are marked explicitly.
+
 ## Accepted
 
-### Machine
-- `U(O,S)`: O = Atom (operation), S = Quantum or Atom (data). O is always Atom.
-- Quantum = reference to a cell in quantum storage. U returns a Quantum.
+### U-Machine semantics and core
+
+- `U(O,S)`: `O` = Atom (operation), `S` = Quantum or Atom (data). `O` is always Atom.
+- Quantum = reference to a cell in quantum storage. `U` returns a Quantum.
 - `I` = collapse: irreversible; repeated `I` returns the same Atom.
-- No-Cloning: Quantum refs are use-once (linear). Basis atoms |0>,|1> copy freely; superposition atoms are linear.
+- No-Cloning: Quantum references are use-once (linear). Basis atoms `|0>`, `|1>` copy freely; superposition atoms are linear.
 - Symbol/Integer/Bytes are links into a dictionary; vectors/gates live in a Vector Store (similarity search allowed, fidelity metric, deterministic exact scan if it affects state).
 - Cell kinds: E (collapse whole chain), C (one layer / correlated in groups).
 - Entanglement groups: shared state; collapsing one member collapses all (C: correlated result, E: own chain).
@@ -16,33 +19,67 @@
 - First draw is final; draw only in an epoch strictly later than the cell's creation epoch; `H(epoch, seed)` commitment.
 - `Q^-1` variant B1: consumes the measured cell, returns a new Quantum with probability p.
 - UDL (pseudo-Lisp syntax, WASM target) is the description language.
-- Hash: SHA-256 (single block), domain-separated; commitments 256-bit, salts truncated to 64 bits (1.1).
+- Hash: SHA-256 (single block), domain-separated; commitments are 256-bit, salts are truncated to 64 bits.
+- Keep Core (A) in hand-written WAT while it remains small and auditable.
+- Host-language type systems do not enforce Object/Subject identity or numeric-reference linearity; the core must enforce these invariants.
+- Keep the independent JavaScript reference model test-only.
+- Do not introduce another language into the core before semantics are frozen. Preserve UDL → U-IR → WASM backend ordering.
+- Do not claim universal WASM determinism. Current evidence: V8/Node and Wasmtime (Python bindings, default configuration) agree byte for byte on one recorded corpus (`READINESS.md`); the Rust embedding, other strategies, versions and platforms are untested.
 
-### Architecture (2026-12-20, see `docs/COMPONENTS.md`)
-- UGODAI is a standalone node built on the Cosmos SDK; PoI replaces CometBFT as the consensus engine.
-- The ABCI++ method list in early specifications describes integration with CometBFT; it is not the PoI integration boundary.
-- Core (A): hand-written WAT while it stays small and auditable; revisit triggers are in COMPONENTS.md, section 3.
-- Host (B): Go, embedded in the node, with an embedded WASM runtime. The runtime is selected later by evaluation.
-- Reference model (D): test-only, never in the consensus path.
-- No second implementation language in the core before the semantics are frozen. Order: UDL, U-IR, WASM backend, host integration.
-- Cross-runtime determinism is claimed only after identical sequences run on the candidate runtimes with byte-for-byte memory comparison. Today only V8/Node is tested.
+### Standalone Host B and runtime
 
-## Considered, not selected
-- Rust + Wasmtime as the host (revisit only if the Cosmos SDK dependency is dropped).
-- CosmWasm-style integration (would reintroduce Rust at the host boundary; its structure should be re-verified before reconsidering).
+- **Selected:** standalone Host B is implemented in Rust.
+- **Selected:** Wasmtime is the standalone Host B WASM runtime.
+- **Selected:** the canonical U-Machine executable remains WASM; host language must not define core semantics or format.
+- **Selected:** the standalone architecture does not require Cosmos SDK.
+
+### Consensus and IPC
+
+- **Selected:** PoI is the U-Machine-owned consensus and invariant architecture.
+- **Selected:** CometBFT is the initial BFT coordination/finality backend, integrated through ABCI.
+- **Selected:** the CometBFT-specific integration is isolated behind a replaceable Rust consensus adapter.
+- **Selected:** CometBFT and the Rust ABCI application communicate over Unix Domain Socket.
+- **Selected:** use the Protobuf schema corresponding to the pinned CometBFT release.
+- **Selected:** shared memory is not used in the initial IPC design.
+- **Selected:** no Go Gateway is introduced between CometBFT and Rust Host B.
+
+These decisions define the architecture baseline. They do not claim that Rust Host B, the ABCI adapter, PoI, or distributed consensus are already implemented or production-ready.
+
+## Superseded decisions
+
+- **Superseded:** Go Host B embedded in Cosmos SDK.
+- **Superseded:** Cosmos SDK as the standalone UGODAI node application framework.
+- **Superseded:** PoI replacing CometBFT immediately as the initial consensus engine. The current baseline instead uses CometBFT as the initial BFT backend behind a PoI-owned architecture; the complete PoI protocol remains to be specified.
+
+The historical rationale and current direction are documented in `docs/COMPONENTS-LANGS.md` and `docs/CONSENSUS.md`.
 
 ## Proposals (not yet accepted)
+
 - QEM lives inside each QED.
-- Group salt = H(sorted member salts).
+- Group salt = `H(sorted member salts)`.
+- Specific persistent storage engine and page/index layout.
+- Specific canonical state commitment construction.
+- Specific gas/resource accounting model.
+- Detailed cryptographic identity, key management, and CIE implementation.
 - Binary operations by currying with closure atoms: `U(add, 3)` yields an Atom `Closure(add, 3)`; `U(Closure(add,3), 4)` yields 7. Keeps "O is always Atom"; needs no new cell structure.
 
 ## Open
-- Binary ops and the rest of what Turing completeness needs (conditionals, recursion); completeness is unproven.
-- Formal definition of Quantum superposition; Relation as separate entity?
+
+- Binary ops (`add`): list-in-cell vs currying. Turing completeness unproven.
+- Formal definition of Quantum superposition.
 - Groups across QED (QSI protocol); QSI trust boundary.
-- Which invariants PoI verifies; language and process model of the PoI engine.
-- Cosmos SDK v2: stability as of today (sources reviewed showed beta components) and the fallback if unsuitable.
-- Choice of WASM runtime for the Go host (wazero or another) and its determinism on the shared corpus.
-- State commitment and what the SDK store persists; gas accounting; epoch-seed derivation from consensus output.
-- Segmentation (SegmentID/PageID/NodeID) and capacity beyond one page.
-- Content-addressed AtomID; 256-bit seeds; hiding commitments.
+- Exact CometBFT release and matching ABCI schema.
+- Rust ABCI server implementation and compatibility of candidate crates.
+- ABCI connection concurrency and request ordering.
+- PoI protocol: validator/evidence model, invariant set, proposal validity, agreement, and finality semantics.
+- Which component executes transitions and which verifies them.
+- Canonical state commitment and serialization boundary.
+- State persistence and recovery model.
+- Deterministic epoch/seed derivation. The seed must be unknown when cells are created and must not be biasable by a block proposer (for example by choosing block contents).
+- Content-addressed AtomID, 256-bit seeds, hiding commitments (the core currently uses 64-bit seeds).
+- Relation identity versus use-once cells: Relations are declared first-class with persistent identity and may take part in further Relations, but a Quantum cell is consumed by its first use as S. How persistent Relation identity relates to linear cells (and whether a Relation is a cell, an Atom, or a separate entity) is not defined.
+- Known defect in `qed_export` (see READINESS.md): it can consume a chain that `qed_import` refuses.
+- Resource/gas accounting and Wasmtime configuration.
+- Protocol and execution-module version coordination.
+- Segmentation (SegmentID/PageID/NodeID) and capacity.
+- Criteria that would trigger replacing or generating the WAT core.

@@ -1,7 +1,7 @@
 # Reference model (component D) — not started, test-only
 
 An independently expressed model of the core semantics for differential testing
-(`docs/COMPONENTS.md`, section 5). It must never be used in the consensus path.
+(`docs/COMPONENTS-LANGS.md`, section 9). It must never be used in the consensus path.
 
 Rules:
 - Write it from the specification (`docs/`), not by transliterating `core/src/*.wat`.
