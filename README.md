@@ -14,8 +14,8 @@ UOS is the operating system for the U-Machine. It is distinct from the fundament
 R = U(O, S)
 ```
 
-- `O` — Atom (Symbol): the operation.
-- `S` — Quantum (cell reference) or Atom: the data.
+- `O` — Atom (Symbol Object): the operation.
+- `S` — Quantum (Subject cell reference) or Atom: the collapsed data.
 - `U` always yields a Quantum (cell).
 - `I` collapses it, irreversibly, to an Atom.
 
