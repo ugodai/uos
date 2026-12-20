@@ -8,14 +8,16 @@ UOS is the operating system for the U-Machine. It is distinct from the fundament
 
 **Status:** v1.0.0 (MVP) with 1.1 work in progress (SHA-256, fuzz and capacity tests): single-instance, deterministic emulation; `make check` passes. **Not for consensus use.** Hashing is SHA-256 (verified against `node:crypto`), but seeds are 64-bit and the distributed PoI architecture described in the design documents is not implemented.
 
-## Notation (Accepted)
+## Notation
 
 ```text
 R = U(O, S)
 ```
 
-- `O` — Atom (Symbol Object): the operation.
-- `S` — Quantum (Subject cell reference) or Atom: the collapsed quantum data.
+- `O` — Atom (Symbol Object): the Operation.
+- `S` — (Superposition) of         
+         Quantum: Subject cell reference       
+         and Atom: the collapsed quantum data.     
 - `U` always yields a Quantum (cell).
 
 ## Architecture
