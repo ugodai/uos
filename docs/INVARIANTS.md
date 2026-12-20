@@ -14,6 +14,7 @@
 | Transfer is move-only; grouped/drawn refused | T11 | |
 | Deterministic: same inputs -> identical memory | T12 | |
 | Failed calls do not alter cell/graph state | T13 | see T13 note |
+| A successful export is importable (transfer loses no state) | T14, fuzz | refusal happens before the head is consumed |
 | Identity independent of physical address | (none) | salts/hashes use logical data; not tested |
 
 ## Additional coverage (`make check`)

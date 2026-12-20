@@ -78,7 +78,6 @@ The historical rationale and current direction are documented in `docs/COMPONENT
 - Deterministic epoch/seed derivation. The seed must be unknown when cells are created and must not be biasable by a block proposer (for example by choosing block contents).
 - Content-addressed AtomID, 256-bit seeds, hiding commitments (the core currently uses 64-bit seeds).
 - Relation identity versus use-once cells: Relations are declared first-class with persistent identity and may take part in further Relations, but a Quantum cell is consumed by its first use as S. How persistent Relation identity relates to linear cells (and whether a Relation is a cell, an Atom, or a separate entity) is not defined.
-- Known defect in `qed_export` (see READINESS.md): it can consume a chain that `qed_import` refuses.
 - Resource/gas accounting and Wasmtime configuration.
 - Protocol and execution-module version coordination.
 - Segmentation (SegmentID/PageID/NodeID) and capacity.

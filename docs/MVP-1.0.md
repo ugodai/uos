@@ -30,6 +30,7 @@ Failures return 0 (-1 in verification) and leave state unchanged.
 T1 no-cloning; T2 chain-E; T3 chain-C; T4 acyclic; T5 grinding; T6 first-draw-final;
 T7 pair (id/flip); T8 grouped-not-S; T9 verify; T10 wrong-seed; T11 transfer;
 T12 determinism (identical memory on two instances); T13 atomicity (failure leaves memory byte-identical).
+T14 transfer loses no state (an export that succeeds can always be imported; chains import would refuse are refused by export).
 
 ## Milestones
 M0-M4 DONE (v1.0.0). Next: 1.1 (real hash, fuzz tests, binary ops research).

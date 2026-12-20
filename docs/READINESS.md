@@ -28,11 +28,9 @@
 
 - A draw that ignored the seed survived all tests until `tests/core/sha256.mjs` checked draws against the formula (found by mutation testing).
 
-## Known open defect
-`qed_export` consumes the head of a chain that `qed_import` then refuses when a cell has a non-Symbol operation
-(for example an Integer atom as O) or the leaf atom type is above Basis. The state is lost. Found by a fuzz
-property ("a successful export is importable into a fresh instance"); the fix is to refuse such chains in
-`qed_export` before consuming anything. Not fixed in this commit.
+- `qed_export` consumed the head of a chain that `qed_import` then refused (a cell with a non-Symbol operation, or a leaf atom
+  type above Basis), so the state was lost. Found by a fuzz property ("a successful export is importable into a fresh
+  instance"), now fixed: `qed_export` refuses such chains before consuming anything. Covered by T14 and by the fuzz property.
 
 ## Cross-runtime evidence (2026-12-20)
 300 seeded random sequences (47,400 steps, 17,111 with a nonzero result) were recorded on V8 (Node 22.24.0, V8 12.4) and
