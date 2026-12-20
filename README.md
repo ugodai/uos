@@ -20,7 +20,7 @@ R = U(O, S)
 - `U` always yields a Quantum (cell reference).
 - `R` is another Subject in superposition.     
 
-Subject — a first-class entity capable of being in different states (Q,A,R).
+Subject — a first-class Object capable of being in different states (Q/S,A/O,R/SS).
 
 ## Architecture
 
