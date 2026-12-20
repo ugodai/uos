@@ -13,12 +13,12 @@ UOS is the operating system for the U-Machine. It is distinct from the fundament
 ```text
 R = U(O, S)
 ```
-
 - `O` — Atom (Symbol Object): the Operation.
-- `S` — (Subject Superposition) of         
+- `S` — (Subject in superposition) of         
          Quantum:  cell reference       
          and Atom: the (collapsed quantum) data.     
 - `U` always yields a Quantum (cell reference).
+- `R` is another Subject in superposition.
 
 ## Architecture
 
