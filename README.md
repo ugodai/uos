@@ -19,6 +19,7 @@ R = U(O, S)
          and Atom: the (collapsed quantum) data.     
 - `U` always yields a Quantum (cell reference).
 - `R` is another Subject in superposition.     
+
 Subject — a first-class entity capable of being in different states (Q,A,R).
 
 ## Architecture
