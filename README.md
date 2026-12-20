@@ -15,9 +15,8 @@ R = U(O, S)
 ```
 
 - `O` — Atom (Symbol Object): the operation.
-- `S` — Quantum (Subject cell reference) or Atom: the collapsed data.
+- `S` — Quantum (Subject cell reference) or Atom: the collapsed quantum data.
 - `U` always yields a Quantum (cell).
-- `I` collapses it, irreversibly, to an Atom.
 
 ## Architecture
 
