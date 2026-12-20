@@ -1,13 +1,12 @@
 // Model-free fuzz: random call sequences (valid and garbage) + invariant checks after every step.
-import { readFileSync } from 'node:fs';
-const mod = await WebAssembly.compile(readFileSync(process.env.WASM || new URL('../build/uos.wasm', import.meta.url)));
+import { loadModule, instantiate, MAP, GAPS as CORE_GAPS, BUF, ONE, H } from '../lib/common.mjs';
+const mod = await loadModule();
 const SEEDS = +(process.env.SEEDS || 300), STEPS = +(process.env.STEPS || 150);
-const BUF = 50000;
 const rngOf = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const Z = { nodes: 4096, results: 8192, created: 9216, salts: 10240, groups: 20480, gcommit: 32768 };
-const GAPS = [[56, 4096], [31232, 32768], [33024, 33792], [46080, 50000]];
-const ONE = 1073741824, H = 759250125;
+const Z = MAP;
+// the region between the last zone and the transfer buffer must also stay zero
+const GAPS = [...CORE_GAPS, [MAP.tail, BUF]];
 const VECS = [[ONE,0,0,0],[0,0,ONE,0],[H,0,H,0],[H,0,0,H],[ONE>>1,0,Math.round(ONE*0.866),0],[1,2,3,4],[ONE,ONE,0,0]];
 const fails = [];
 const fail = (seed, step, msg) => { fails.push(`seed ${seed} step ${step}: ${msg}`); };
@@ -90,7 +89,7 @@ function check(x, seed, step, prev) {
 let totalOps = 0, okOps = 0; const tally = {};
 for (let seed = 1; seed <= SEEDS; seed++) {
   const rng = rngOf(seed);
-  const x = (await WebAssembly.instantiate(mod)).exports, y = (await WebAssembly.instantiate(mod)).exports;
+  const x = await instantiate(mod), y = await instantiate(mod);
   x.qm_set_qed(1n); y.qm_set_qed(1n);
   const pool = [], poolY = [], log = [];
   for (const [t, d] of [[0,1n],[0,2n],[0,3n],[0,4n],[1,3n],[1,-7n],[3,0n],[3,1n]]) { pool.push(x.atom_intern(t, d)); poolY.push(y.atom_intern(t, d)); log.push(['atom', t, d]); }

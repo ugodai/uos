@@ -1,13 +1,10 @@
-import { readFileSync } from 'node:fs';
-const bytes = readFileSync(new URL('../build/uos.wasm', import.meta.url));
-const mod = await WebAssembly.compile(bytes);
-const inst = async () => (await WebAssembly.instantiate(mod)).exports;
+import { loadModule, instantiate, reporter, MAP, BUF, ONE } from '../lib/common.mjs';
+const mod = await loadModule();
+const inst = () => instantiate(mod);
 const mem = (x) => Buffer.from(new Uint8Array(x.memory.buffer)).toString('base64');
 const S = 0x80000000 | 0; // tag bit as i32
-let pass = 0, fail = 0;
-const t = (name, ok, extra = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${ok ? '' : extra}`); };
+const { t, done } = reporter();
 const dat = (x, a) => Number(x.atom_data(a));
-const ONE = 1073741824;
 
 // standard session: returns state used by several tests
 async function session() {
@@ -55,15 +52,15 @@ async function session() {
   t('T9 verify honest (seed)', x.qm_verify_result_seed(c, 222n) === 1);
   t('T10 wrong seed never 1', [223n, 0n, 111n, 999n, 5n].every(s => x.qm_verify_result_seed(c, s) !== 1));
   t('T9 epoch commit', x.qm_check_epoch(2, 222n) === 1 && x.qm_check_epoch(2, 223n) === 0);
-  // tamper result slot (result_slot of node c = 8192 + (c-1)*4)
+  // tamper result slot (result slot of node c: MAP.results + (c-1)*4)
   const dv = new DataView(x.memory.buffer);
-  const slot = 8192 + (c - 1) * 4, orig = dv.getInt32(slot, true);
+  const slot = MAP.results + (c - 1) * 4, orig = dv.getInt32(slot, true);
   const other = x.atom_intern(3, BigInt(1 - dat(x, orig)));
   dv.setInt32(slot, other, true);
   t('T9 tampered result -> 0', x.qm_verify_result(c) === 0);
   dv.setInt32(slot, orig, true);
   // tamper record commitment (RCOMMIT table)
-  const rc = 37888 + (c - 1) * 32; const oc = dv.getUint8(rc);   // 256-bit commitment table
+  const rc = MAP.rcommit + (c - 1) * 32; const oc = dv.getUint8(rc);   // 256-bit commitment table
   dv.setUint8(rc, oc ^ 1);
   t('T9 tampered commit -> 0', x.qm_verify_result(c) === 0 && x.qm_verify_seed ? x.qm_verify_seed(c, 222n) === 0 : true);
   dv.setUint8(rc, oc);
@@ -92,7 +89,7 @@ async function session() {
   const A = await session(), B = await session();
   const x = A.x, y = B.x;
   const q1 = x.u_node_new(A.neg, A.a3), q2 = x.u_node_new_c(A.neg, q1);
-  const buf = 50000, cap = 1024;
+  const buf = BUF, cap = 1024;
   const n = x.qed_export(q2, buf, cap);
   t('T11 export consumes head', n === 2 && x.u_state(q2) === 1 && x.qed_export(q2, buf, cap) === 0);
   new Uint8Array(y.memory.buffer).set(new Uint8Array(x.memory.buffer, buf, 32 + 24 * n), buf);
@@ -136,8 +133,7 @@ async function session() {
   t('T12 determinism (identical memory)', (await run()) === (await run()));
   const { x, neg, a3 } = await session();
   const before = mem(x);
-  x.u_node_new(neg, 5); x.u_node_new(0, a3); x.i_measure(77); x.qm_entangle(1, 2, 1); x.qed_export(3, 50000, 8);
+  x.u_node_new(neg, 5); x.u_node_new(0, a3); x.i_measure(77); x.qm_entangle(1, 2, 1); x.qed_export(3, BUF, 8);
   t('T13 atomicity: failed calls leave memory identical', mem(x) === before);
 }
-console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+done();

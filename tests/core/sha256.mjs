@@ -1,16 +1,15 @@
 // Independent check of the WAT SHA-256 and everything built on it, against node:crypto.
-import { readFileSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
-const mod = await WebAssembly.compile(readFileSync(process.env.WASM || new URL('../build/uos.wasm', import.meta.url)));
-const x = (await WebAssembly.instantiate(mod)).exports;
-let pass = 0, fail = 0;
-const t = (n, ok, e = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n} ${ok ? '' : e}`); };
+import { loadModule, instantiate, reporter, MAP, BUF } from '../lib/common.mjs';
+const mod = await loadModule();
+const x = await instantiate(mod);
+const { t, done } = reporter();
 const sha = (b) => createHash('sha256').update(b).digest();
-const IN = 50000, OUT = 52000;
+const IN = BUF, OUT = BUF + 2000;
 const mem = () => new Uint8Array(x.memory.buffer);
 const run = (bytes) => { mem().set(bytes, IN); const ok = x.sha256(IN, bytes.length, OUT); return [ok, Buffer.from(mem().slice(OUT, OUT + 32))]; };
 const be64 = (v) => { const b = Buffer.alloc(8); b.writeBigUInt64BE(BigInt.asUintN(64, BigInt(v))); return b; };
-const scratchClean = () => !mem().slice(33280, 33632).some(v => v);
+const scratchClean = () => !mem().slice(MAP.scratch, MAP.scratch + 352).some(v => v);
 
 // known answers
 let [ok, d] = run(Buffer.from('abc'));
@@ -44,8 +43,8 @@ t('commitments of adjacent seeds differ in ~128 of 256 bits', diff > 90 && diff 
 
 // ---- protocol-level checks: salts and draws follow the documented formulas (independent JS model) ----
 {
-  const fresh = async () => { const y = (await WebAssembly.instantiate(mod)).exports; y.qm_set_qed(1n); return y; };
-  const salt = (y, id) => new DataView(y.memory.buffer).getBigUint64(10240 + (id - 1) * 8, true);
+  const fresh = async () => { const y = await instantiate(mod); y.qm_set_qed(1n); return y; };
+  const salt = (y, id) => new DataView(y.memory.buffer).getBigUint64(MAP.salts + (id - 1) * 8, true);
   const dv = (y) => new DataView(y.memory.buffer);
   // chain salts: leaf over Integer 3, then a child over it
   const y = await fresh();
@@ -78,4 +77,4 @@ t('commitments of adjacent seeds differ in ~128 of 256 bits', diff > 90 && diff 
   const ones = bits.reduce((a, b) => a + b, 0);
   t('40 loads of |+> in one epoch are not all equal (salts differ)', ones > 5 && ones < 35, `ones=${ones}`);
 }
-console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+done();

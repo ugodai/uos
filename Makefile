@@ -1,7 +1,7 @@
-# The module is assembled from src/*.wat (sorted by name) between '(module' and ')'.
+# Component A (core): assembled from core/src/*.wat (sorted by name) between '(module' and ')'.
 # WAT has no include mechanism, so function ORDER is the file order (it fixes function indices).
 WAT2WASM ?= npx wat2wasm
-SRC := $(sort $(wildcard src/*.wat))
+SRC := $(sort $(wildcard core/src/*.wat))
 
 all: build/uos.wasm
 
@@ -13,14 +13,15 @@ build/uos.wasm: build/uos.wat
 	$(WAT2WASM) build/uos.wat -o build/uos.wasm
 
 test: build/uos.wasm
-	node tests/run.mjs
+	node tests/core/run.mjs
 fuzz: build/uos.wasm
-	node tests/fuzz.mjs
+	node tests/core/fuzz.mjs
 capacity: build/uos.wasm
-	node tests/capacity.mjs
+	node tests/core/capacity.mjs
 sha256: build/uos.wasm
-	node tests/sha256.mjs
+	node tests/core/sha256.mjs
 check: test capacity sha256 fuzz
+
 .PHONY: all test fuzz capacity sha256 check clean
 clean:
 	rm -rf build

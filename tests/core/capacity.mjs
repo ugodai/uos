@@ -1,12 +1,11 @@
 // Capacity limits: every table fills, overflows are refused (0), no write outside its zone.
-import { readFileSync } from 'node:fs';
-const mod = await WebAssembly.compile(readFileSync(process.env.WASM || new URL('../build/uos.wasm', import.meta.url)));
-const inst = async () => (await WebAssembly.instantiate(mod)).exports;
-let pass = 0, fail = 0;
-const t = (n, ok, e = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n} ${ok ? '' : e}`); };
-const GAPS = [[56, 4096], [31232, 32768], [33024, 33792], [46080, 65536]];
+import { loadModule, instantiate, reporter, MAP, GAPS as CORE_GAPS, BUF, ONE as Q } from '../lib/common.mjs';
+const mod = await loadModule();
+const inst = () => instantiate(mod);
+const { t, done } = reporter();
+// clean() is only called before any transfer buffer is used, so the whole tail must be zero
+const GAPS = [...CORE_GAPS, [MAP.tail, 65536]];
 const clean = (x) => GAPS.every(([a, b]) => !new Uint8Array(x.memory.buffer, a, b - a).some(v => v));
-const Q = 1073741824;
 
 { const x = await inst(); let last = 1;
   for (let i = 0; i < 256; i++) last = x.atom_intern(1, BigInt(i)); const over = x.atom_intern(1, 999n);
@@ -37,13 +36,13 @@ const Q = 1073741824;
   const x = await inst(); const neg = x.atom_intern(0, 1n); let r = x.atom_intern(1, 3n), n = 0;
   for (let i = 0; i < 256; i++) { r = x.u_node_new(neg, r); if (r) n++; else break; }
   const y = await inst(); const need = 32 + 24 * 256;
-  const small = x.qed_export(r, 50000, need - 1);
+  const small = x.qed_export(r, BUF, need - 1);
   t('export: capacity check refuses small buffer (state unchanged)', small === 0 && x.u_state(r) === 0);
-  const len = x.qed_export(r, 50000, need);
+  const len = x.qed_export(r, BUF, need);
   t('export: 256-cell chain exports', len === 256 && x.u_state(r) === 1, `len=${len}`);
-  new Uint8Array(y.memory.buffer).set(new Uint8Array(x.memory.buffer, 50000, need), 50000);
-  const h = y.qed_import(50000);
+  new Uint8Array(y.memory.buffer).set(new Uint8Array(x.memory.buffer, BUF, need), BUF);
+  const h = y.qed_import(BUF);
   t('import: 256-cell chain rebuilds', h === 256 && y.u_count() === 256, `h=${h}`);
-  t('import into a nonempty instance is refused whole', y.qed_import(50000) === 0 && y.u_count() === 256);
+  t('import into a nonempty instance is refused whole', y.qed_import(BUF) === 0 && y.u_count() === 256);
 }
-console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+done();
