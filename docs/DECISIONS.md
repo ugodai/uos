@@ -61,11 +61,11 @@ The historical rationale and current direction are documented in `docs/COMPONENT
 - Specific canonical state commitment construction.
 - Specific gas/resource accounting model.
 - Detailed cryptographic identity, key management, and CIE implementation.
-- Binary operations by currying with closure atoms: `U(add, 3)` yields an Atom `Closure(add, 3)`; `U(Closure(add,3), 4)` yields 7. Keeps "O is always Atom"; needs no new cell structure.
+- Binary operations by currying with closure atoms: `U(add, 3)` yields an Atom `Closure(add, 3)`; `U(Closure(add,3), 4)` yields 7. Keeps "O is always Atom"; needs no new cell structure. Implemented in 1.1-dev (`core/src/05-primitives.wat`, `tests/core/binary.mjs`) for Integer add, sub, mul; awaiting confirmation. The alternative (arguments as a list inside a cell) is not implemented.
 
 ## Open
 
-- Binary ops (`add`): list-in-cell vs currying. Turing completeness unproven.
+- Turing completeness is unproven. Integer arithmetic exists (see the proposal above), but there are no conditionals and no recursion or iteration, which a constructive proof would need.
 - Formal definition of Quantum superposition.
 - Groups across QED (QSI protocol); QSI trust boundary.
 - Exact CometBFT release and matching ABCI schema.

@@ -125,7 +125,7 @@ See [`FUTURE.md`](FUTURE.md) for the proposed security architecture and developm
   | `02-atoms` | refs, Atom Store |
   | `03-vectors` | Vector Store, fidelity, draw primitive |
   | `04-nodes` | 128-bit cell layout, states, accessors for salts/records/groups |
-  | `05-primitives` | operation table (neg, load, id, flip) |
+  | `05-primitives` | operation table (neg, load, id, flip; curried add, sub, mul with closure atoms) |
   | `06-epochs` | epochs, seeds, commitments |
   | `07-build` | `U`: cell creation, salts, `qm_load` |
   | `08-draws` | reproducible draws (cell and group) |

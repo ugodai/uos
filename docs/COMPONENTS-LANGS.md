@@ -73,7 +73,7 @@ The exact persistence engine, state serialization, gas/resource accounting, and 
 
 Wasmtime does not by itself make the whole node deterministic. The host must control clocks, randomness, environment access, iteration order, concurrency, imports, and any other observable inputs that can affect state.
 
-The current WASM module has been exercised on V8/Node, and a recorded corpus of 47,400 steps was replayed on Wasmtime (Python bindings, default configuration) with identical return values and identical linear-memory hashes after every step; the scope and limits of this evidence are in `READINESS.md`. Universal cross-runtime determinism is not established: the Rust embedding that Host B will use, other Wasmtime strategies and versions, and other platforms remain to be tested. Keep running identical sequences under V8 and Wasmtime and compare outputs, traps, and linear memory byte-for-byte wherever the memory contract requires equivalence.
+The current WASM module has been exercised on V8/Node, and a recorded corpus of 48,300 steps was replayed on Wasmtime (Python bindings, default configuration) with identical return values and identical linear-memory hashes after every step; the scope and limits of this evidence are in `READINESS.md`. Universal cross-runtime determinism is not established: the Rust embedding that Host B will use, other Wasmtime strategies and versions, and other platforms remain to be tested. Keep running identical sequences under V8 and Wasmtime and compare outputs, traps, and linear memory byte-for-byte wherever the memory contract requires equivalence.
 
 ## 5. Consensus boundary: PoI and CometBFT
 

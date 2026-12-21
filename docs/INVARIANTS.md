@@ -15,6 +15,7 @@
 | Deterministic: same inputs -> identical memory | T12 | |
 | Failed calls do not alter cell/graph state | T13 | see T13 note |
 | A successful export is importable (transfer loses no state) | T14, fuzz | refusal happens before the head is consumed |
+| Closure application is total: malformed closures and wrong argument types are refused, never trap | binary.mjs | cell stays live |
 | Identity independent of physical address | (none) | salts/hashes use logical data; not tested |
 
 ## Additional coverage (`make check`)

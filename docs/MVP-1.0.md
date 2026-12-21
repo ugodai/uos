@@ -33,7 +33,7 @@ T12 determinism (identical memory on two instances); T13 atomicity (failure leav
 T14 transfer loses no state (an export that succeeds can always be imported; chains import would refuse are refused by export).
 
 ## Milestones
-M0-M4 DONE (v1.0.0). Next: 1.1 (real hash, fuzz tests, binary ops research).
+M0-M4 DONE (v1.0.0). 1.1-dev: SHA-256, fuzz/capacity/cross-runtime tests, binary operations (proposal).
 
 ## Notes on T13 (refined)
 A failed call leaves nodes, states, groups and results unchanged. Two append-only effects are permitted:
@@ -43,5 +43,5 @@ interned atoms in the Atom Store, and draw records (first draw is final by desig
 ## Known limits (M0)
 - Tests are smoke tests written by the author of the code; not independent review.
 - Hash is SHA-256, but salts are truncated to 64 bits and seeds are 64-bit; `H(epoch, seed)` binds but does not hide a 64-bit seed. AtomID is still not content-addressed (linear scan).
-- Only unary primitives (neg, id, flip, load). No binary ops; Turing completeness unproven.
+- Primitives: neg, id, flip, load, and curried add, sub, mul (Integer). No conditionals or recursion; Turing completeness unproven.
 - Replay verification can intern atoms; verification returns -1 if the Atom Store is full.

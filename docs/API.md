@@ -5,8 +5,8 @@ WASM exports of `build/uos.wasm`. All values are `i32` unless noted. Failures re
 
 ## Refs
 - Atom ref: tag bit 31 set (`0x80000000 | handle`). Quantum ref: node id (1-based, tag 0).
-- Atom types: 0 Symbol, 1 Integer, 2 Vector (link into Vector Store), 3 Basis (0/1).
-- Symbols (primitives): 1 `neg` (Integer), 2 `load` (Vector), 3 `id` (Basis), 4 `flip` (Basis).
+- Atom types: 0 Symbol, 1 Integer, 2 Vector (link into Vector Store), 3 Basis (0/1), 4 Closure (partially applied binary operation).
+- Symbols (primitives): 1 `neg` (Integer), 2 `load` (Vector), 3 `id` (Basis), 4 `flip` (Basis), 5 `add`, 6 `sub`, 7 `mul` (Integer, curried).
 
 ## Stores
 | Export | Meaning |
@@ -68,3 +68,12 @@ SHA-256, single block (messages up to 55 bytes). All inputs are domain-separated
 
 Exports for verification: `sha256(ptr,len,out)` (len <= 55; 1 ok, 0 refused) and `qm_hash64(dom,a,b,c,d)`.
 The transfer buffer for `qed_export`/`qed_import` must lie at or above 46080 (outside all zones).
+
+## Binary operations (curried)
+`add`, `sub` and `mul` take two Integers. Applying one to an Integer `a` (`U(add, a)`, then `I`) yields a Closure atom;
+applying `Closure(op, a)` to an Integer `b` yields `op(a, b)` (so `sub` gives `a - b`, with `a` the argument given first).
+A Closure is an immutable classical value, freely copyable, and its payload is `op handle << 32 | arg handle`
+(handles are local to the instance). Integer arithmetic wraps modulo 2^64. Either argument may be an unmeasured
+Quantum chain. A malformed Closure, or a non-Integer argument, is refused (the cell stays live). A chain whose operation
+is a Closure cannot be exported (`qed_export` refuses non-Symbol operations).
+This is a proposal implemented for evaluation; see `DECISIONS.md`.
