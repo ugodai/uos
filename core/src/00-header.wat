@@ -40,5 +40,6 @@
   (global $T_INTEGER i32 (i32.const 1))
   (global $T_VECTOR i32 (i32.const 2))
   (global $T_BASIS  i32 (i32.const 3))
+  (global $T_CLOSURE i32 (i32.const 4))  ;; partially applied binary operation (see 05-primitives)
   (global $ONE60    i64 (i64.const 0x1000000000000000))
   (global $NORM_TOL i64 (i64.const 0x100000000))

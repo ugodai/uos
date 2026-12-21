@@ -48,7 +48,7 @@ function check(x, seed, step, prev) {
   prev.cnt = cnt; prev.st = st;
 }
 
-let totalOps = 0, okOps = 0; const tally = {};
+let totalOps = 0, okOps = 0, closures = 0, closureApplied = 0; const tally = {};
 for (let seed = 1; seed <= SEEDS; seed++) {
   const rng = rngOf(seed);
   const x = await instantiate(mod), y = await instantiate(mod);
@@ -69,6 +69,9 @@ for (let seed = 1; seed <= SEEDS; seed++) {
       const h = yy.qed_import(BUF);
       if (!h || yy.u_count() !== ret) fail(seed, step, `export of ${ret} cells (head ${op[1]}) is not importable: import=${h}`);
     }
+    if (op[0] === 'i' && ret < 0 && x.atom_type(ret) === 4) closures++;
+    if (op[0] === 'i' && ret < 0 && x.atom_type(ret) === 1 && x.u_state(op[1]) === 2) {
+      const o = x.u_node_o(op[1]); if (o < 0 && x.atom_type(o) === 4) closureApplied++; }
     totalOps++; if (ret) okOps++; (tally[op[0]] ||= [0, 0])[ret ? 1 : 0]++;
     log.push(op);
     if (before && ret === 0) {
@@ -98,6 +101,7 @@ for (let seed = 1; seed <= SEEDS; seed++) {
   if (fails.length > 30) break;
 }
 console.log('per-op [failed, ok]:', JSON.stringify(tally));
+console.log(`closures created: ${closures}, closures applied: ${closureApplied}`);
 console.log(`ops: ${totalOps}, successful: ${okOps}, seeds: ${SEEDS}, steps: ${STEPS}`);
 if (fails.length) { console.log(`FAIL (${fails.length}):\n` + fails.slice(0, 30).join('\n')); process.exit(1); }
 console.log('fuzz: all invariants held');

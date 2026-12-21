@@ -20,9 +20,11 @@ capacity: build/uos.wasm
 	node tests/core/capacity.mjs
 sha256: build/uos.wasm
 	node tests/core/sha256.mjs
-check: test capacity sha256 fuzz
+binary: build/uos.wasm
+	node tests/core/binary.mjs
+check: test capacity sha256 binary fuzz
 
-.PHONY: all test fuzz capacity sha256 check clean
+.PHONY: all test fuzz capacity sha256 binary check clean
 clean:
 	rm -rf build
 

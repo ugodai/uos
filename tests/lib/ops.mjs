@@ -14,7 +14,7 @@ export function genOp(rng, x, pool) {
   const anyS = () => rng() < .6 ? cell() : rng() < .8 ? pool[R(pool.length)] : (R(2 ** 32) | 0);
   const anyO = () => rng() < .8 ? pool[R(pool.length)] : (R(2 ** 32) | 0);
   const r = rng();
-  if (r < .08) { const t = R(5) , d = BigInt(R(6)); return ['atom', t, d]; }
+  if (r < .08) { const t = R(5), d = BigInt(R(8)); return ['atom', t, d]; }
   if (r < .13) { const v = VECS[R(VECS.length)]; return ['vs_put', ...v]; }
   if (r < .30) return ['u', anyO(), anyS()];
   if (r < .38) return ['uc', anyO(), anyS()];
@@ -36,7 +36,7 @@ export function apply(x, pool, op) {
     case 'load': return x.qm_load(op[1]);
     case 'ent': return x.qm_entangle(op[1], op[2], op[3]);
     case 'epoch': return x.qm_begin_epoch(op[1]);
-    case 'i': return x.i_measure(op[1]);
+    case 'i': { const r = x.i_measure(op[1]); if (r < 0) pool.push(r); return r; }   // measured atoms (e.g. closures) become operands
     case 'exp': return x.qed_export(op[1], BUF, op[2]);
     case 'imp': return x.qed_import(BUF);
     case 'seal': return x.u_seal();
@@ -45,4 +45,4 @@ export function apply(x, pool, op) {
 }
 
 // Atoms every session starts with: [type, data]. Their refs are deterministic, so they can be replayed.
-export const INITIAL_ATOMS = [[0, 1n], [0, 2n], [0, 3n], [0, 4n], [1, 3n], [1, -7n], [3, 0n], [3, 1n]];
+export const INITIAL_ATOMS = [[0, 1n], [0, 2n], [0, 3n], [0, 4n], [0, 5n], [0, 6n], [0, 7n], [1, 3n], [1, -7n], [3, 0n], [3, 1n]];

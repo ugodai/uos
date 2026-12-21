@@ -1,8 +1,44 @@
-  ;; ================= primitives: Symbol 1 neg, 2 load, 3 id, 4 flip =================
+;; ================= primitives =================
+  ;; Symbol data: 1 neg (Integer), 2 load (Vector), 3 id and 4 flip (Basis), 5 add, 6 sub, 7 mul (Integer).
+  ;; Binary operations are curried. Applying add/sub/mul to an Integer a yields a Closure atom
+  ;; (type T_CLOSURE, data = op handle << 32 | arg handle); applying Closure(op, a) to an Integer b yields op(a, b).
+  ;; A Closure is an immutable classical value and is freely copyable. Integer arithmetic wraps modulo 2^64.
+  (func $closure_new (param $op i32) (param $arg i32) (result i32)
+    (call $atom_intern (global.get $T_CLOSURE)
+      (i64.or (i64.shl (i64.extend_i32_u (i32.and (local.get $op) (i32.const 0x7FFFFFFF))) (i64.const 32))
+              (i64.extend_i32_u (i32.and (local.get $arg) (i32.const 0x7FFFFFFF))))))
+
+  (func $binop (param $code i64) (param $x i64) (param $y i64) (result i64)
+    (if (i64.eq (local.get $code) (i64.const 5)) (then (return (i64.add (local.get $x) (local.get $y)))))
+    (if (i64.eq (local.get $code) (i64.const 6)) (then (return (i64.sub (local.get $x) (local.get $y)))))
+    (i64.mul (local.get $x) (local.get $y)))
+
+  ;; Closure(op, a) applied to Integer b; 0 if the closure is malformed or b is not an Integer
+  (func $apply_closure (param $clo i32) (param $b i32) (result i32)
+    (local $d i64) (local $fop i32) (local $farg i32) (local $code i64)
+    (local.set $d (call $atom_dat (local.get $clo)))
+    (if (i32.or (i32.lt_s (i32.wrap_i64 (i64.shr_u (local.get $d) (i64.const 32))) (i32.const 0))
+                (i32.lt_s (i32.wrap_i64 (local.get $d)) (i32.const 0)))
+      (then (return (i32.const 0))))
+    (local.set $fop  (i32.or (i32.wrap_i64 (i64.shr_u (local.get $d) (i64.const 32))) (global.get $TAG_ATOM)))
+    (local.set $farg (i32.or (i32.wrap_i64 (local.get $d)) (global.get $TAG_ATOM)))
+    (if (i32.eqz (i32.and (call $atom_ok (local.get $fop)) (call $atom_ok (local.get $farg))))
+      (then (return (i32.const 0))))
+    (if (i32.ne (call $atom_type (local.get $fop)) (global.get $T_SYMBOL)) (then (return (i32.const 0))))
+    (if (i32.ne (call $atom_type (local.get $farg)) (global.get $T_INTEGER)) (then (return (i32.const 0))))
+    (if (i32.ne (call $atom_type (local.get $b)) (global.get $T_INTEGER)) (then (return (i32.const 0))))
+    (local.set $code (call $atom_dat (local.get $fop)))
+    (if (i32.or (i64.lt_u (local.get $code) (i64.const 5)) (i64.gt_u (local.get $code) (i64.const 7)))
+      (then (return (i32.const 0))))
+    (call $atom_intern (global.get $T_INTEGER)
+      (call $binop (local.get $code) (call $atom_dat (local.get $farg)) (call $atom_dat (local.get $b)))))
+
   (func $apply_prim (param $op i32) (param $arg i32) (result i32)
     (local $po i32) (local $pa i32) (local $od i64)
     (if (i32.eqz (call $atom_ok (local.get $op))) (then (return (i32.const 0))))
     (if (i32.eqz (call $atom_ok (local.get $arg))) (then (return (i32.const 0))))
+    (if (i32.eq (call $atom_type (local.get $op)) (global.get $T_CLOSURE))
+      (then (return (call $apply_closure (local.get $op) (local.get $arg)))))
     (local.set $po (call $atom_addr (i32.and (local.get $op) (i32.const 0x7FFFFFFF))))
     (local.set $pa (call $atom_addr (i32.and (local.get $arg) (i32.const 0x7FFFFFFF))))
     (if (i32.ne (i32.load (local.get $po)) (global.get $T_SYMBOL)) (then (return (i32.const 0))))
@@ -18,6 +54,8 @@
     (if (i64.eq (local.get $od) (i64.const 1))
       (then (return (call $atom_intern (global.get $T_INTEGER)
                       (i64.sub (i64.const 0) (i64.load offset=8 (local.get $pa)))))))
+    (if (i32.and (i64.ge_u (local.get $od) (i64.const 5)) (i64.le_u (local.get $od) (i64.const 7)))
+      (then (return (call $closure_new (local.get $op) (local.get $arg)))))
     (i32.const 0))
 
   (func $is_load_op (param $op i32) (result i32)
