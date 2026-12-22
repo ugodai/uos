@@ -24,7 +24,7 @@ This log distinguishes accepted architectural decisions from proposals and unres
 - Host-language type systems do not enforce Object/Subject identity or numeric-reference linearity; the core must enforce these invariants.
 - Keep the independent JavaScript reference model test-only.
 - Do not introduce another language into the core before semantics are frozen. Preserve UDL → U-IR → WASM backend ordering.
-- Do not claim universal WASM determinism. Current evidence: V8/Node and Wasmtime (Python bindings, default configuration) agree byte for byte on one recorded corpus (`READINESS.md`); the Rust embedding, other strategies, versions and platforms are untested.
+- Do not claim universal WASM determinism. Current evidence: V8/Node, Wasmtime through Python bindings, and Host B's Rust embedding (Wasmtime 51.0.2; Cranelift, Winch, Pulley; with and without fuel) agree byte for byte on one recorded corpus (`READINESS.md`); other versions, the release profile and other platforms are untested.
 
 ### Standalone Host B and runtime
 
@@ -60,6 +60,7 @@ The historical rationale and current direction are documented in `docs/COMPONENT
 - Specific persistent storage engine and page/index layout.
 - Specific canonical state commitment construction.
 - Specific gas/resource accounting model.
+- Wasmtime fuel is not independent of the compilation strategy (observed with =51.0.2: Winch meters differently from Cranelift and Pulley). A consensus gas schedule must pin the strategy and Wasmtime version, or meter per exported call.
 - Detailed cryptographic identity, key management, and CIE implementation.
 - Binary operations by currying with closure atoms: `U(add, 3)` yields an Atom `Closure(add, 3)`; `U(Closure(add,3), 4)` yields 7. Keeps "O is always Atom"; needs no new cell structure. Implemented in 1.1-dev (`core/src/05-primitives.wat`, `tests/core/binary.mjs`) for Integer add, sub, mul; awaiting confirmation. The alternative (arguments as a list inside a cell) is not implemented.
 

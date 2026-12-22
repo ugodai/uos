@@ -99,7 +99,7 @@ See [`FUTURE.md`](FUTURE.md) for the proposed security architecture and developm
 | Directory | Component | Technology | Status |
 |---|---|---|---|
 | `core/` | A: core, defines and executes the U-Machine semantics | hand-written WAT, canonical artifact is WASM | implemented |
-| `host/` | B: Host B and ABCI adapter | Rust, Wasmtime | selected, not started |
+| `host/` | B: Host B and ABCI adapter | Rust, Wasmtime | H0 implemented (embedding, limits, snapshots, replay); ABCI adapter not started |
 | `reference/` | D: independent reference model, test-only | JavaScript | not started |
 | `tests/` | acceptance, capacity, hash and fuzz tests; shared harness in `tests/lib/` | JavaScript | implemented |
 | `docs/` | specification, decisions, architecture | Markdown | |

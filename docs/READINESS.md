@@ -5,7 +5,7 @@
 | 1 | Verified: invariant fuzzing, capacity limits | DONE for the MVP surface (see below) |
 | 2 | Cryptographic: real hash replaces `$splitmix` (salts, commitments, group salt) | DONE (SHA-256). Open: AtomID content addressing, 256-bit seeds, hiding commitments |
 | 3 | Functional: binary operations | DONE for Integer add, sub, mul by currying with closure atoms (proposal, awaiting confirmation). Not addressed: conditionals, recursion; Turing completeness is unproven |
-| 4 | Integration: Rust Host B with Wasmtime, ABCI adapter over UDS, versioned API, QSI trust boundary, groups across QED | TODO (architecture selected, see `COMPONENTS-LANGS.md`, `CONSENSUS.md`, `IPC.md`) |
+| 4 | Integration: Rust Host B with Wasmtime, ABCI adapter over UDS, versioned API, QSI trust boundary, groups across QED | IN PROGRESS: Host B H0 (embedding, hash pin, limits, snapshots, replay) implemented; ABCI adapter, persistence, seed delivery, gas schedule, versioned API TODO |
 
 ## What the checks cover (`make check`)
 - `tests/core/run.mjs`: 29 scenario tests (T1–T13).
@@ -50,8 +50,28 @@ module is refused by a hash guard.
 What this supports: the module behaved identically on these two engines on this corpus, including traps (none occurred).
 
 What it does not support, and no claim is made about:
-- other engines, versions, platforms, or Wasmtime compilation strategies (Cranelift, Winch, Pulley); only the default configuration was run;
-- the Rust embedding that Host B will use (fuel, memory limits, imports); the harness used the Python bindings;
+- other engines, versions, platforms (the Wasmtime strategies were covered later, see Host B evidence);
+- the Rust embedding (covered later, see Host B evidence); the harness here used the Python bindings;
 - inputs outside the generator's distribution; the corpus is produced by the same generator as the fuzz test;
 - floating-point behaviour (the module uses none) and host imports (the module has none).
 Reproduce: `pip install wasmtime && make crossruntime`.
+
+## Host B evidence (2026-12-21)
+The Rust embedding (`host/`, crate `wasmtime =51.0.2`, Rust 1.97.1, Linux x86-64, unoptimized `dev` profile) replayed the
+same V8 trace (300 sequences, 48,300 steps) and compared every return value and the SHA-256 of the whole memory after
+every step. Configuration: module pinned by hash, no imports, one 64 KiB memory, SIMD/relaxed SIMD/multi-memory/memory64
+off. Result: no difference with Cranelift, Winch and the Pulley interpreter, each with and without fuel metering.
+Negative controls: a changed expected value, a changed expected memory hash and a different module are all reported
+(exit codes 1, 1 and 2).
+
+Fuel is not strategy-independent. For the same calls, Cranelift and Pulley report identical fuel per operation, while
+Winch reports different amounts (for example `qm_begin_epoch`: 11,002 against 10,650). Results and memory are identical;
+only the metering differs. A gas schedule based on Wasmtime fuel therefore needs a pinned strategy and Wasmtime version,
+or must meter per exported call instead.
+
+Fuel use is dominated by hashing. Observed per call with Cranelift (min / mean / max): `qm_begin_epoch` 11,002 (constant),
+`u_node_new` 16 / 6,849 / 22,291, `qm_load` 15 / 6,224 / 23,220, `i_measure` 24 / 1,229 / 71,075,
+`vs_put` 56 / 485 / 959. These are measurements on this corpus, not a schedule.
+
+Not covered: the release profile, other CPU architectures and operating systems, other Wasmtime versions, inputs outside the
+generator's distribution, and the ABCI adapter. Reproduce: `make host-replay-strategies`.

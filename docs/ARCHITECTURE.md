@@ -101,7 +101,7 @@ Shared memory is not used in the initial architecture. See [IPC.md](./IPC.md).
 
 Consensus-relevant execution must be deterministic across validators. Control all external inputs, ordering, randomness, clocks, host calls, and concurrency that can affect committed state.
 
-The current WASM module has been exercised on V8/Node and, through Python bindings, on Wasmtime for one recorded corpus with identical results (`READINESS.md`). This is not a universal determinism claim and does not cover Host B's Rust embedding.
+The current WASM module has been exercised on V8/Node and, through Python bindings, on Wasmtime for one recorded corpus with identical results (`READINESS.md`). The Rust embedding of Host B replayed the same corpus identically under three Wasmtime strategies. This is not a universal determinism claim (`READINESS.md`).
 
 Core invariants include no-cloning/linearity, irreversible `I`, first-draw-final, epoch restrictions, acyclicity, atomicity, deterministic state-affecting operations, and identity independence from physical addresses. See [INVARIANTS.md](./INVARIANTS.md).
 
