@@ -33,3 +33,18 @@ crossruntime: build/uos.wasm
 	node tests/crossruntime/gen_trace.mjs
 	python3 tests/crossruntime/replay_wasmtime.py build/trace.json build/uos.wasm
 .PHONY: crossruntime
+
+# Host B (needs Rust >= 1.97, `cargo` on PATH; the core must be built first).
+host-test: build/uos.wasm
+	cd host && cargo test
+host-replay: build/uos.wasm
+	node tests/crossruntime/gen_trace.mjs
+	cd host && cargo run --quiet --bin replay -- ../build/trace.json ../build/uos.wasm $(REPLAY_ARGS)
+host-replay-strategies: build/uos.wasm
+	node tests/crossruntime/gen_trace.mjs
+	cd host && for s in cranelift winch pulley; do \
+	  cargo run --quiet --features winch,pulley --bin replay -- ../build/trace.json ../build/uos.wasm --strategy $$s $(REPLAY_ARGS) || exit 1; \
+	  cargo run --quiet --features winch,pulley --bin replay -- ../build/trace.json ../build/uos.wasm --strategy $$s --fuel 1000000000 $(REPLAY_ARGS) > ../build/fuel_$$s.txt || exit 1; \
+	  grep -v "^  " ../build/fuel_$$s.txt; \
+	done
+.PHONY: host-test host-replay host-replay-strategies
